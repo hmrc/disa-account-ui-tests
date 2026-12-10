@@ -2,7 +2,7 @@
 
 # disa-account-ui-tests
 
-disa-account-frontend UI journey tests.
+disa-account-frontend UI journey tests and disa-account client-details endpoint tests.
 
 ## Pre-requisites
 
@@ -30,6 +30,28 @@ Run tests as follows:
 ```bash
 sbt clean -Dbrowser="<browser>" -Denvironment="<environment>" test testReport
 ```
+
+### Client-details endpoints
+
+The ASA and BTA checks run against the local `DISA_ACCOUNT_ALL` services. Use a
+`disa-account` build that exposes both `/client-details/agent-services/:zref`
+and `/client-details/business-tax-account/:zReference`.
+
+The ASA checks use the local internal-auth `/test-only/token` endpoint to
+register their test token with `READ` access to `disa-account/client-details` if needed.
+
+Run just the endpoint tests without starting a browser:
+
+```bash
+sbt -Denvironment=local "testOnly uk.gov.hmrc.ui.specs.ClientDetailsSpec"
+```
+
+```bash
+./run_tests.sh
+```
+
+For the endpoint-only command above, pass `-Dlocal.services.disa-account.port=12115`
+directly to `sbt`.
 
 ## Scalafmt
 
