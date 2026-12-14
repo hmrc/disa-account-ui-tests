@@ -23,10 +23,11 @@ import uk.gov.hmrc.ui.conf.TestConfiguration
 object AuthLoginPage extends BasePage {
   override val pageUrl: String = TestConfiguration.url("auth-login-stub") + "/gg-sign-in"
 
-  private val redirectionUrlById: By = By.id("redirectionUrl")
-  private val affinityGroupById: By  = By.id("affinityGroupSelect")
-  private val authSubmitById: By     = By.id("submit-top")
-  private val baseUrl: String        = TestConfiguration.url("disa-account-frontend")
+  private val redirectionUrlById: By       = By.id("redirectionUrl")
+  private val affinityGroupById: By        = By.id("affinityGroupSelect")
+  private val authSubmitById: By           = By.id("submit-top")
+  private val addDelegatedEnrolmentBtn: By = By.id("js-add-delegated-enrolment")
+  private val baseUrl: String              = TestConfiguration.url("disa-account-frontend")
 
   private def loadPage: this.type = {
     get(pageUrl)
@@ -60,6 +61,41 @@ object AuthLoginPage extends BasePage {
     submitAuthPage()
   }
 
+  private def submitAuthWithAgentEnrollmentInfo(
+    redirectionUrl: String,
+    sessionId: String,
+    enrolmentKey: String,
+    IdentifierName: String,
+    IdentifierValue: String,
+    delegatedEnrolmentKey: String,
+    delegatedIdentifierName: String,
+    delegatedIdentifierValue: String,
+    delegatedAuthRule: String,
+    delegatedEnrolmentKey1: String,
+    delegatedIdentifierName1: String,
+    delegatedIdentifierValue1: String,
+    delegatedAuthRule1: String
+  ): Unit = {
+    loadPage
+    sendKeys(redirectionUrlById, s"$baseUrl$redirectionUrl")
+    selectByVisibleText(affinityGroupById, "Agent")
+    sendKeys(By.id("sessionId"), sessionId)
+    sendKeys(By.id("enrolment[0].name"), enrolmentKey)
+    sendKeys(By.id("input-0-0-name"), IdentifierName)
+    sendKeys(By.id("input-0-0-value"), IdentifierValue)
+    click(addDelegatedEnrolmentBtn)
+    sendKeys(By.id("delegatedEnrolment[0].key"), delegatedEnrolmentKey)
+    sendKeys(By.id("input-delegated-0-0-name"), delegatedIdentifierName)
+    sendKeys(By.id("input-delegated-0-0-value"), delegatedIdentifierValue)
+    sendKeys(By.id("delegatedEnrolment[0].delegatedAuthRule"), delegatedAuthRule)
+    click(addDelegatedEnrolmentBtn)
+    sendKeys(By.id("delegatedEnrolment[1].key"), delegatedEnrolmentKey1)
+    sendKeys(By.id("input-delegated-1-0-name"), delegatedIdentifierName1)
+    sendKeys(By.id("input-delegated-1-0-value"), delegatedIdentifierValue1)
+    sendKeys(By.id("delegatedEnrolment[1].delegatedAuthRule"), delegatedAuthRule1)
+    submitAuthPage()
+  }
+
   private def submitAuthWithGroupId(
     redirectionUrl: String,
     groupId: String
@@ -89,6 +125,37 @@ object AuthLoginPage extends BasePage {
     IdentifierValue: String
   ): Unit =
     submitAuthWithEnrollmentInfo(redirectionUrl, email, enrolmentKey, IdentifierName, IdentifierValue)
+
+  def loginAsAgentUser(
+    redirectionUrl: String,
+    sessionId: String,
+    enrolmentKey: String,
+    IdentifierName: String,
+    IdentifierValue: String,
+    delegatedEnrolmentKey: String,
+    delegatedIdentifierName: String,
+    delegatedIdentifierValue: String,
+    delegatedAuthRule: String,
+    delegatedEnrolmentKey1: String,
+    delegatedIdentifierName1: String,
+    delegatedIdentifierValue1: String,
+    delegatedAuthRule1: String
+  ): Unit =
+    submitAuthWithAgentEnrollmentInfo(
+      redirectionUrl,
+      sessionId,
+      enrolmentKey,
+      IdentifierName,
+      IdentifierValue,
+      delegatedEnrolmentKey,
+      delegatedIdentifierName,
+      delegatedIdentifierValue,
+      delegatedAuthRule,
+      delegatedEnrolmentKey1,
+      delegatedIdentifierName1,
+      delegatedIdentifierValue1,
+      delegatedAuthRule1
+    )
 
   def loginAsPendingEnrollmentUser(redirectionUrl: String, groupId: String): Unit =
     submitAuthWithGroupId(redirectionUrl, groupId)
