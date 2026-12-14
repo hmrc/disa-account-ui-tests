@@ -16,8 +16,6 @@
 
 package uk.gov.hmrc.ui.pages
 
-import org.openqa.selenium.By
-
 object AgentConfirmClientPage extends BasePage {
   val pageUrl: String                       = s"$baseUrl/agent/confirm-client"
   val pageTitle: String                     = "Confirm your client’s details - Manage ISAs - GOV.UK"

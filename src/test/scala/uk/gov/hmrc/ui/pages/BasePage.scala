@@ -22,7 +22,6 @@ import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.selenium.component.PageObject
 import uk.gov.hmrc.selenium.webdriver.Driver
 import uk.gov.hmrc.ui.conf.TestConfiguration
-import uk.gov.hmrc.ui.pages.AgentFirstClientPage.changeClientLink
 
 import java.time.Duration
 import scala.util.Random
@@ -86,15 +85,14 @@ trait BasePage extends Matchers with PageObject {
       true
     }
   }
-  def verifyZrefNumber(locator: By, expectedValue: String): Boolean            = {
-    val actualText = Driver.instance.findElement(locator).getText.trim
+  def verifyZrefNumber(locator: By, expectedText: String): Boolean             = {
+    val wait = new WebDriverWait(Driver.instance, Duration.ofSeconds(10))
 
-    if (actualText != expectedValue) {
-      println(s"[Z-reference Mismatch] Expected: '$expectedValue' | Actual: '$actualText'")
-      false
-    } else {
-      true
-    }
+    val element = wait.until(
+      ExpectedConditions.visibilityOfElementLocated(locator)
+    )
+
+    element.getText.trim.contains(expectedText)
   }
   def verifyZrefPrepopulated(expectedValue: String): Boolean                   = {
     val actualValue = Driver.instance.findElement(clientZrefInput).getAttribute("value")

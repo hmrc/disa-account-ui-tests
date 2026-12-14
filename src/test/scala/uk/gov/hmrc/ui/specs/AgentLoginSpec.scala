@@ -16,9 +16,11 @@
 
 package uk.gov.hmrc.ui.specs
 
+import uk.gov.hmrc.selenium.webdriver.Driver
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.specs.tags.WIP
 
+import java.util.UUID
 import scala.language.postfixOps
 
 class AgentLoginSpec extends BaseSpec {
@@ -29,7 +31,7 @@ class AgentLoginSpec extends BaseSpec {
       Given(" Agent logs in")
       AuthLoginPage.loginAsAgentUser(
         "/manage-isas",
-        "1234",
+        UUID.randomUUID().toString,
         "HMRC-AS-AGENT",
         "AgentReferenceNumber",
         "TARN0000001",
@@ -44,7 +46,7 @@ class AgentLoginSpec extends BaseSpec {
       )
 
       Then("Agent client search page is displayed")
-      ManageIsasPage.verifyPageTitle(
+      AgentClientSearchPage.verifyPageTitle(
         AgentClientSearchPage.pageTitle,
         AgentClientSearchPage.pageUrl
       ) shouldBe true
@@ -54,7 +56,7 @@ class AgentLoginSpec extends BaseSpec {
       AgentClientSearchPage.clickSaveAndContinue()
 
       Then("Confirm your first Client Details Page is displayed")
-      AgentClientSearchPage.verifyPageTitle(
+      AgentConfirmClientPage.verifyPageTitle(
         AgentConfirmClientPage.pageTitle,
         AgentConfirmClientPage.pageUrl
       ) shouldBe true
@@ -75,11 +77,12 @@ class AgentLoginSpec extends BaseSpec {
       AgentConfirmClientPage.clickConfirmAndContinue()
 
       Then("Manage Page for first client is displayed")
-      AgentFirstClientPage.verifyZrefNumber(
-        AgentFirstClientPage.firstClientZrefNumberLocator,
-        "Z-reference number: Z0101"
-      ) shouldBe true
-      AgentFirstClientPage.clickChangeClient()
+      Driver.instance
+        .findElement(
+          AgentFirstClientPage.firstClientZrefNumberLocator
+        )
+        .getText should include("Z-reference number: Z0101")
+      AgentFirstClientPage.clickLinkWithHref("client-search")
 
       Then("Agent client search page is displayed")
       ManageIsasPage.verifyPageTitle(

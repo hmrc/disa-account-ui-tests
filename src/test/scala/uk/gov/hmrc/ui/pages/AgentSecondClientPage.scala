@@ -21,7 +21,7 @@ import org.openqa.selenium.By
 object AgentSecondClientPage extends BasePage {
   val pageUrl: String                       = s"$baseUrl/agent/confirm-client"
   val pageTitle: String                     = "Confirm your client’s details - Manage ISAs - GOV.UK"
-  val secondClientZrefNumberLocator: By     = By.xpath("//*[normalize-space()='Z-reference number: Z0102']")
+  val secondClientZrefNumberLocator: By     = By.xpath("//p[contains(text(),'Z-reference number: Z0102')]")
   val clients2OrganisationNameTitle: String = "Client’s organisation name"
   val clients2OrganisationNameValue: String = "First ISA Manager Ltd"
   val clients2ZrefTitle: String             = "Client’s Z-reference number"

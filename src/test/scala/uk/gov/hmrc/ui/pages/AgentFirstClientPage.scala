@@ -17,18 +17,12 @@
 package uk.gov.hmrc.ui.pages
 
 import org.openqa.selenium.By
-import org.openqa.selenium.support.ui.WebDriverWait
 
 object AgentFirstClientPage extends BasePage {
-  val pageUrl: String                       = s"$baseUrl/manage-isas"
-  val pageTitle: String                     = "Manage First ISA Manager Ltd ISAs - Manage ISAs - GOV.UK"
-  // val firstClientZrefNumberLocator: By      = By.xpath("//*[normalize-space()='Z-reference number: Z0101']")
-  val firstClientZrefNumberLocator: By      = By.xpath("//p[contains(normalize-space(text()), 'Z-reference number: Z0101')]")
-  val clients1OrganisationNameTitle: String = "Client’s organisation name"
-  val clients1OrganisationNameValue: String = "First ISA Manager Ltd"
-  val clients1ZrefTitle: String             = "Client’s Z-reference number"
-  val clients1ZrefValue: String             = "Z0101"
-  val changeClientLink: By                  = By.linkText("Change client")
-  def clickChangeClient(): Unit             =
+  val pageUrl: String                  = s"$baseUrl/manage-isas"
+  val pageTitle: String                = "Manage First ISA Manager Ltd ISAs - Manage ISAs - GOV.UK"
+  val firstClientZrefNumberLocator: By = By.xpath("//p[contains(text(),'Z-reference number: Z0101')]")
+  val changeClientLink: By             = By.linkText("Change client")
+  def clickChangeClient(): Unit        =
     click(changeClientLink)
 }
