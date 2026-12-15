@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.ui.pages
 
-import org.openqa.selenium.support.ui.{ExpectedConditions, FluentWait, Wait}
+import org.openqa.selenium.support.ui.{ExpectedConditions, FluentWait, Wait, WebDriverWait}
 import org.openqa.selenium.{By, NoSuchElementException, StaleElementReferenceException, WebDriver}
 import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.selenium.component.PageObject
@@ -30,16 +30,25 @@ import scala.jdk.CollectionConverters.CollectionHasAsScala
 trait BasePage extends Matchers with PageObject {
 
   val pageUrl: String
-  val baseUrl: String                       = TestConfiguration.url("disa-account-frontend")
-  val signInButtonClassName: By             = By.partialLinkText("Sign in")
-  val continueButton: By                    = By.xpath("//*[contains(text(),'Continue')]")
-  val signOutButton: By                     = By.xpath("//a[contains(text(),'Sign out')]")
-  val pageHeader: By                        = By.xpath("//h1")
-  val confirmAndSaveButton: By              = By.xpath("//button[contains(text(),'Confirm and save')]")
-  val confirmAndSaveButtonForOrgDetails: By =
+  val baseUrl: String                         = TestConfiguration.url("disa-account-frontend")
+  val signInButtonClassName: By               = By.partialLinkText("Sign in")
+  val continueButton: By                      = By.xpath("//*[contains(text(),'Continue')]")
+  val signOutButton: By                       = By.xpath("//a[contains(text(),'Sign out')]")
+  val pageHeader: By                          = By.xpath("//h1")
+  val confirmAndSaveButton: By                = By.xpath("//button[contains(text(),'Confirm and save')]")
+  val saveAndContinueButton: By               = By.xpath("//*[contains(text(),'Save and continue')]")
+  val confirmAndContinueButton: By            = By.xpath("//*[contains(text(),'Confirm and continue')]")
+  val clientsOrganisationNameTitleLocator: By = By.xpath("//dt[normalize-space()='Client’s organisation name']")
+  val clientsOrganisationNameValueLocator: By =
+    By.xpath("//dt[normalize-space()='Client’s organisation name']/following-sibling::dd[1]")
+  val changeClientLinkLocator: By             = By.xpath("//a[normalize-space()='Change client']")
+  val clientsZrefTitleLocator: By             = By.xpath("//dt[normalize-space()='Client’s Z-reference number']")
+  val clientsZrefValueLocator: By             =
+    By.xpath("//dt[normalize-space()='Client’s Z-reference number']/following-sibling::dd[1]")
+  val clientZrefInput: By                     = By.id("zReference")
+  val confirmAndSaveButtonForOrgDetails: By   =
     By.cssSelector("a.govuk-button[href='/register-for-manage-isas/task-list']")
-
-  val AgreeAndSubmitButton: By = By.cssSelector(".govuk-button")
+  val AgreeAndSubmitButton: By                = By.cssSelector(".govuk-button")
 
   def taskStatusLocator(taskName: String): By =
     By.xpath(s"//li[.//a[normalize-space(text())='$taskName']]//div[contains(@class, 'govuk-task-list__status')]")
@@ -47,7 +56,7 @@ trait BasePage extends Matchers with PageObject {
   def verifyPageUrl(): Boolean =
     getCurrentUrl == pageUrl
 
-  def verifyPageTitle(pageTitle: String, url: String): Boolean = {
+  def verifyPageTitle(pageTitle: String, url: String): Boolean                 = {
     verifyPageLoadedId(url)
     val actualTitle = getTitle
     if (actualTitle != pageTitle) {
@@ -57,7 +66,48 @@ trait BasePage extends Matchers with PageObject {
       true
     }
   }
+  def verifyClientDetails(
+    titleLocator: By,
+    valueLocator: By,
+    expectedTitle: String,
+    expectedValue: String
+  ): Boolean = {
 
+    val actualTitle = Driver.instance.findElement(titleLocator).getText.trim
+    val actualValue = Driver.instance.findElement(valueLocator).getText.trim
+
+    if (actualTitle != expectedTitle || actualValue != expectedValue) {
+      println(
+        s"[Client Details Mismatch] Expected: '$expectedTitle' - '$expectedValue' | Actual: '$actualTitle' - '$actualValue'"
+      )
+      false
+    } else {
+      true
+    }
+  }
+  def verifyZrefNumber(locator: By, expectedText: String): Boolean             = {
+    val wait = new WebDriverWait(Driver.instance, Duration.ofSeconds(10))
+
+    val element = wait.until(
+      ExpectedConditions.visibilityOfElementLocated(locator)
+    )
+
+    element.getText.trim.contains(expectedText)
+  }
+  def verifyZrefPrepopulated(expectedValue: String): Boolean                   = {
+    val actualValue = Driver.instance.findElement(clientZrefInput).getAttribute("value")
+    if (actualValue != expectedValue) {
+      println(s"[Z-reference Mismatch] Expected: '$expectedValue' | Actual: '$actualValue'")
+      false
+    } else {
+      true
+    }
+  }
+  def updateZrefNumber(newValue: String): Unit                                 = {
+    val zrefInput = Driver.instance.findElement(clientZrefInput)
+    zrefInput.clear()
+    zrefInput.sendKeys(newValue)
+  }
   def verifyPageLoadedWithHeader(pageHeaderText: String, url: String): Boolean = {
     verifyPageLoaded(url)
     val actualHeader = getText(pageHeader)
@@ -113,8 +163,7 @@ trait BasePage extends Matchers with PageObject {
     val locator = By.xpath(s"//*[contains(@href, '$text')]")
     click(locator)
   }
-
-  def clickSubmit(): Unit =
+  def clickSubmit(): Unit                   =
     Driver.instance.findElement(By.id("submit-top")).click()
 
   def clickRadioButton(text: String): Unit =
@@ -131,6 +180,12 @@ trait BasePage extends Matchers with PageObject {
 
   def clickContinue(): Unit =
     click(continueButton)
+
+  def clickSaveAndContinue(): Unit =
+    click(saveAndContinueButton)
+
+  def clickConfirmAndContinue(): Unit =
+    click(confirmAndContinueButton)
 
   def clickAgreeSubmit(): Unit =
     click(AgreeAndSubmitButton)
