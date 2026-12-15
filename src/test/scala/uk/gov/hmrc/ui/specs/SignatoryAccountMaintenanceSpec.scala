@@ -355,5 +355,32 @@ class SignatoryAccountMaintenanceSpec extends BaseSpec {
         ChangesCompletedPage.pageUrl
       ) shouldBe true
     }
+
+    Scenario("4.Signatory user logs and start cessation") {
+      Given(" Signatory user logs in")
+      AuthLoginPage.loginAsEnrolledUser(
+        "/manage-isas",
+        "signatory@example.com",
+        "HMRC-DISA-ORG",
+        "ZREF",
+        "Z1234"
+      )
+
+      Then("Manage ISAs page is displayed")
+      ManageIsasPage.verifyPageTitle(
+        ManageIsasPage.pageTitle,
+        ManageIsasPage.pageUrl
+      ) shouldBe true
+
+      Then("the user clicks on Manage organisation information link under cessation section")
+      ManageIsasPage.clickOnByPartialLinkText("Manage organisation information")
+
+      Then("Change information page is displayed")
+      ChangeInformationPage.verifyPageTitle(
+        ChangeInformationPage.pageTitle,
+        ChangeInformationPage.pageUrl
+      ) shouldBe true
+
+    }
   }
 }
