@@ -18,7 +18,6 @@ package uk.gov.hmrc.ui.specs
 
 import uk.gov.hmrc.selenium.webdriver.Driver
 import uk.gov.hmrc.ui.pages.*
-import uk.gov.hmrc.ui.specs.tags.WIP
 
 import java.util.UUID
 import scala.language.postfixOps
@@ -27,7 +26,7 @@ class AgentLoginSpec extends BaseSpec {
 
   Feature("Agent Login features") {
 
-    Scenario("1.Third Party agent login and search for their client z-ref", WIP) {
+    Scenario("1.Third Party agent login and search for their client z-ref") {
       Given(" Agent logs in")
       AuthLoginPage.loginAsAgentUser(
         "/manage-isas",
