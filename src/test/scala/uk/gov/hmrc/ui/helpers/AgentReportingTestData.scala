@@ -19,30 +19,40 @@ import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.ui.pages.*
 
 trait AgentReportingTestData extends DisaReportingService with DisaSubmissionService with Matchers {
-  val zReference                   = "Z0101"
-  val zReferences: Seq[String]     = Seq(zReference)
-  val reportingWindowOverrideStart = "2026-11-19T23:59:00Z"
-  val reportingWindowOverrideEnd   = "2026-11-20T00:01:00Z"
-  val closedPeriodDate             = "2026-11-21"
-  val openPeriodDate               = "2026-11-20"
+  val zReference               = "Z0101"
+  val zReferences: Seq[String] = Seq(zReference)
+  val closedPeriodDate         = "2026-11-21"
+  val openPeriodDate           = "2026-11-12"
 
   def setupClosedPeriodWithoutReport(): Unit = {
-    resetSubmissionOverrides(zReferences).status              shouldBe 204
-    setSubmissionsClock(closedPeriodDate, zReferences).status shouldBe 204
+    resetSubmissionOverrides(zReferences).status shouldBe 204
+    setSubmissionsClock(
+      closedPeriodDate,
+      zReferences
+    ).status                                     shouldBe 204
   }
   def setupClosedPeriodWithReport(): Unit    = {
-    resetSubmissionOverrides(zReferences).status              shouldBe 204
-    setSubmissionsClock(closedPeriodDate, zReferences).status shouldBe 204
-    invokeCallback(zReferences).status                        shouldBe 204
+    resetSubmissionOverrides(zReferences).status shouldBe 204
+    setSubmissionsClock(
+      closedPeriodDate,
+      zReferences
+    ).status                                     shouldBe 204
+    invokeCallback(zReferences).status           shouldBe 204
   }
   def setupOpenPeriodWithoutReport(): Unit   = {
-    resetSubmissionOverrides(zReferences).status            shouldBe 204
-    setSubmissionsClock(openPeriodDate, zReferences).status shouldBe 204
+    resetSubmissionOverrides(zReferences).status shouldBe 204
+    setSubmissionsClock(
+      openPeriodDate,
+      zReferences
+    ).status                                     shouldBe 204
   }
   def setupOpenPeriodWithReport(): Unit      = {
-    resetSubmissionOverrides(zReferences).status            shouldBe 204
-    setSubmissionsClock(openPeriodDate, zReferences).status shouldBe 204
-    invokeCallback(zReferences).status                      shouldBe 204
+    resetSubmissionOverrides(zReferences).status shouldBe 204
+    setSubmissionsClock(
+      openPeriodDate,
+      zReferences
+    ).status                                     shouldBe 204
+    invokeCallback(zReferences).status           shouldBe 204
   }
   def cleanupCallbacks(): Unit               =
     cleanupReportCallbacks(zReferences).status shouldBe 204

@@ -21,7 +21,9 @@ import uk.gov.hmrc.selenium.webdriver.Driver
 
 object AgentReportingPage extends BasePage {
   val pageUrl: String                   = s"$baseUrl/manage-isas"
-  val excelTemplateLink: By             = By.linkText("Download Excel template file")
+  val excelTemplateLink: By             = By.xpath(
+    "//a[normalize-space()='Download Excel template file' or normalize-space()='download Excel template file']"
+  )
   val fullReportLink: By                = By.linkText("download the full report")
   val uploadReportLink: By              = By.linkText("upload your report")
   val changeClientLink: By              = By.linkText("Change client")

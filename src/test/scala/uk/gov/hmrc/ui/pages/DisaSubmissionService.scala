@@ -28,12 +28,20 @@ trait DisaSubmissionService extends HttpClient {
 
   private lazy val disaReturnsSubmissionHost: String = TestEnvironment.url("disa-returns-submission")
 
-  private def postJson(url: String, body: JsObject): StandaloneWSResponse               =
+  val reportingWindowOverrideEnd   = "2026-11-19T23:59:59Z"
+  val reportingWindowOverrideStart = "2026-11-04T00:00:00Z"
+
+  private def postJson(url: String, body: JsObject): StandaloneWSResponse      =
     Await.result(
       mkRequest(url).addHttpHeaders("Content-Type" -> "application/json").post(Json.stringify(body)),
       10.seconds
     )
-  def setSubmissionsClock(date: String, zReferences: Seq[String]): StandaloneWSResponse =
+  def setSubmissionsClock(
+    date: String,
+    zReferences: Seq[String],
+    windowStartDate: String = reportingWindowOverrideStart,
+    windowEndDate: String = reportingWindowOverrideEnd
+  ): StandaloneWSResponse =
     Await.result(
       mkRequest(s"$disaReturnsSubmissionHost/test-only/overrides")
         .addHttpHeaders("Content-Type" -> "application/json")
@@ -42,13 +50,16 @@ trait DisaSubmissionService extends HttpClient {
             Json.obj(
               "zReferences"     -> zReferences,
               "clock"           -> Json.obj("date" -> date),
-              "reportingWindow" -> JsNull
+              "reportingWindow" -> Json.obj(
+                "startDate" -> windowStartDate,
+                "endDate"   -> windowEndDate
+              )
             )
           )
         ),
       10.seconds
     )
-  def resetSubmissionOverrides(zReferences: Seq[String]): StandaloneWSResponse          =
+  def resetSubmissionOverrides(zReferences: Seq[String]): StandaloneWSResponse =
     postJson(
       s"$disaReturnsSubmissionHost/test-only/overrides/delete",
       Json.obj("zReferences" -> zReferences)

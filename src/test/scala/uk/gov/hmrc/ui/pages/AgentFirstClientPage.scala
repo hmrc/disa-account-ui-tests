@@ -21,7 +21,7 @@ import org.openqa.selenium.By
 object AgentFirstClientPage extends BasePage {
   val pageUrl: String                  = s"$baseUrl/manage-isas"
   val pageTitle: String                = "Manage First ISA Manager Ltd ISAs - Manage ISAs - GOV.UK"
-  val firstClientZrefNumberLocator: By = By.xpath("//p[contains(text(),'Z-reference number: Z0101')]")
+  val firstClientZrefNumberLocator: By = By.xpath("//li[contains(text(),'Z-reference number: Z0101')]")
   val changeClientLink: By             = By.linkText("Change client")
   def clickChangeClient(): Unit        =
     click(changeClientLink)
