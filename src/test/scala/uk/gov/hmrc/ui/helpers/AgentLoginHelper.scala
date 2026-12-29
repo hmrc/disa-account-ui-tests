@@ -55,7 +55,7 @@ object AgentLoginHelper extends Matchers {
       AgentConfirmClientPage.pageUrl
     ) shouldBe true
 
-    // Verify client organisation details
+    // Verify client organization details
     if (zReference == "Z0101") {
       AgentConfirmClientPage.verifyClientDetails(
         AgentConfirmClientPage.clientsOrganisationNameTitleLocator,

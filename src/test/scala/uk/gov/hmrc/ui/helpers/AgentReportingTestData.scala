@@ -18,7 +18,7 @@ package uk.gov.hmrc.ui.helpers
 import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.ui.pages.*
 
-trait AgentReportingTestData extends DisaReturnsService with Matchers {
+trait AgentReportingTestData extends DisaReportingService with DisaSubmissionService with Matchers {
   val zReference                   = "Z0101"
   val zReferences: Seq[String]     = Seq(zReference)
   val reportingWindowOverrideStart = "2026-11-19T23:59:00Z"
@@ -27,49 +27,23 @@ trait AgentReportingTestData extends DisaReturnsService with Matchers {
   val openPeriodDate               = "2026-11-20"
 
   def setupClosedPeriodWithoutReport(): Unit = {
-
-    // Clean existing backend data
-    deleteBackendMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Clean existing submission data
-    deleteSubmissionMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Reset existing overrides
-    resetSubmissionOverrides(zReferences).status shouldBe 204
-
-    // Set clock outside the reporting window
+    resetSubmissionOverrides(zReferences).status              shouldBe 204
     setSubmissionsClock(closedPeriodDate, zReferences).status shouldBe 204
   }
-
-  def setupClosedPeriodWithReport(): Unit = {
-
-    // Clean existing backend data
-    deleteBackendMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Clean existing submission data
-    deleteSubmissionMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Reset existing overrides
-    resetSubmissionOverrides(zReferences).status shouldBe 204
-
-    // Set clock outside the reporting window
+  def setupClosedPeriodWithReport(): Unit    = {
+    resetSubmissionOverrides(zReferences).status              shouldBe 204
     setSubmissionsClock(closedPeriodDate, zReferences).status shouldBe 204
-
-    // Create monthly return/report data here
+    invokeCallback(zReferences).status                        shouldBe 204
   }
-
-  def setupOpenPeriodWithReport(): Unit = {
-
-    // Clean existing backend data
-    deleteBackendMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Clean existing submission data
-    deleteSubmissionMonthlyReturnsRequest(zReferences).status shouldBe 204
-
-    // Reset existing overrides
-    resetSubmissionOverrides(zReferences).status shouldBe 204
-
-    // Set clock inside the reporting window
+  def setupOpenPeriodWithoutReport(): Unit   = {
+    resetSubmissionOverrides(zReferences).status            shouldBe 204
     setSubmissionsClock(openPeriodDate, zReferences).status shouldBe 204
   }
+  def setupOpenPeriodWithReport(): Unit      = {
+    resetSubmissionOverrides(zReferences).status            shouldBe 204
+    setSubmissionsClock(openPeriodDate, zReferences).status shouldBe 204
+    invokeCallback(zReferences).status                      shouldBe 204
+  }
+  def cleanupCallbacks(): Unit               =
+    cleanupReportCallbacks(zReferences).status shouldBe 204
 }
