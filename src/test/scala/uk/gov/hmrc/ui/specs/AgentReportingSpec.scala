@@ -18,7 +18,6 @@ package uk.gov.hmrc.ui.specs
 import uk.gov.hmrc.ui.helpers.AgentLoginHelper
 import uk.gov.hmrc.ui.helpers.AgentReportingTestData
 import uk.gov.hmrc.ui.pages.*
-import uk.gov.hmrc.ui.specs.tags.WIP
 import scala.language.postfixOps
 
 class AgentReportingSpec extends BaseSpec with AgentReportingTestData {
@@ -38,7 +37,7 @@ class AgentReportingSpec extends BaseSpec with AgentReportingTestData {
       // AgentReportingPage.downloadExcelTemplate()
     }
 
-    Scenario("2. Agent can download full report and Excel template when reporting period is closed", WIP) {
+    Scenario("2. Agent can download full report and Excel template when reporting period is closed") {
       // Given reporting period is closed and report is available
       setupClosedPeriodWithReport()
       // When agent logs in and accesses client details
